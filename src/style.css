@@ -352,11 +352,10 @@ body.pl-open #avatar,body.pl-open .bubble,body.pl-open .scrub{opacity:0;transiti
 .vplayer[hidden]{display:none}
 
 /* neop badge in the hero */
-.hello.neop{background:#0B0B0F;color:rgba(255,255,255,.72);padding:8px 16px;gap:10px;box-shadow:0 10px 30px -14px rgba(0,0,0,.6)}
-.hello .neo{display:inline-flex;align-items:center;font-family:var(--body);font-weight:800;font-size:21px;letter-spacing:-.04em;line-height:1;color:#fff;transform:translateY(-1px)}
-.hello .neo i{width:.62em;height:.62em;margin:0 .03em;border-radius:50%;background:#EE2250;display:inline-block;transform:translateY(.06em);animation:neop 2.4s cubic-bezier(.5,0,.3,1.6) infinite}
+.neo{display:inline-flex;align-items:center;font-family:var(--body);font-weight:800;font-size:21px;letter-spacing:-.04em;line-height:1;color:#fff;transform:translateY(-1px)}
+.neo i{width:.62em;height:.62em;margin:0 .03em;border-radius:50%;background:#EE2250;display:inline-block;transform:translateY(.06em);animation:neop 2.4s cubic-bezier(.5,0,.3,1.6) infinite}
 @keyframes neop{0%,70%,100%{transform:translateY(.06em) scale(1)}80%{transform:translateY(-.22em) scale(.9,1.1)}90%{transform:translateY(.06em) scale(1.15,.85)}}
-@media (prefers-reduced-motion:reduce){.hello .neo i{animation:none}}
+@media (prefers-reduced-motion:reduce){.neo i{animation:none}}
 
 /* scrollbar */
 html{scrollbar-width:thin;scrollbar-color:var(--ink) transparent}
@@ -388,3 +387,6 @@ html{scrollbar-width:thin;scrollbar-color:var(--ink) transparent}
 .pt-end .btn.soft{background:rgba(28,26,51,.1);color:var(--ink)}
 .pt-end .foot{position:absolute;left:20px;right:20px;bottom:0;padding:16px 0 70px;border-top-color:rgba(28,26,51,.2);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;opacity:.7}
 .pt-end .foot a{color:inherit}
+
+.badge .neo-ic{width:auto;padding:0 12px;background:#0B0B0F}
+.badge .neo-ic .neo{font-size:20px}
