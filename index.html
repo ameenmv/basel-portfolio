@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Basel Zidan, Motion Designer</title>
+<meta name="description" content="Basel Zidan is a motion graphic designer in Mansoura, Egypt, making promos, logo animations, GIF packs and AI films.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..900,0..100;1,9..144,300..900,0..100&family=Instrument+Sans:wght@400..700&family=Readex+Pro:wght@300..700&display=swap">
+</head>
+<body>
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="half h1"></div><div class="half h2"></div>
+  <div class="cnt"><div class="num" id="lnum">000</div><div class="lbl"><span class="dot"></span>Rendering frame <span id="lfr">000</span> of 100</div></div>
+</div>
+
+<div class="sky" id="sky" aria-hidden="true">
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <div class="sun" id="sun"></div>
+</div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<canvas id="avatar" aria-hidden="true"></canvas>
+<div class="bubble" id="bubble" role="status"><span id="bubbleText"></span></div>
+<div class="cur" id="cur" aria-hidden="true"><span>Squish</span></div>
+
+<header class="top wrap">
+  <div class="inner">
+    <a class="logo" href="#top"><i>B</i>Basel Zidan</a>
+    <nav class="pill" aria-label="Main"><a href="#story">Story</a><a href="#work">Work</a><a href="#frames">Process</a><a class="cta" href="#contact">Let's talk</a></nav>
+  </div>
+</header>
+
+<div class="scrub" aria-hidden="true">
+  <span class="tc" id="stc">00:00:00:00</span>
+  <span class="track" id="strack"><span class="ph" id="sph"></span></span>
+  <span class="nm" id="snm">Morning</span>
+</div>
+
+<main>
+  <i class="anchor" data-state="0" data-name="Morning"></i>
+  <section class="hero wrap" id="top">
+    <div class="inner">
+      <span class="hello"><span class="av">B</span>Basel Zidan, motion graphic designer in Mansoura <span class="live" title="Available for projects"></span></span>
+      <h1 aria-label="I make logos move.">
+        <span class="line"><span>I make</span></span>
+        <span class="line"><span class="rot" id="rot"><span class="sz" aria-hidden="true">Ramadan</span><span>logos</span><span>brands</span><span>stories</span><span>ideas</span><span>Ramadan</span></span></span>
+        <span class="line"><span>move.</span></span>
+      </h1>
+      <p class="lede">Promos, logo animations, GIF packs and full AI films for brands across Egypt and Saudi Arabia. Every frame has a reason to be there.</p>
+      <div class="btns">
+        <a class="btn mag" href="https://lnkd.in/eQK4sFMV" target="_blank" rel="noopener" data-cur="Play"><span class="play"></span><span class="t">Watch the 2025 showreel</span></a>
+        <a class="btn soft mag" href="#story"><span class="t">Start the story</span></a>
+      </div>
+      <div class="hint"><svg viewBox="0 0 38 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 20C10 6 22 4 34 8"/><path d="M28 3l6 5-7 3"/></svg><span><b>Psst,</b> the shapes are squishy. Click one, then scroll.</span></div>
+    </div>
+    <div class="cue" aria-hidden="true"><span class="mouse"></span>Scroll to start the story</div>
+    <div class="badge"><span class="ic">n</span><span><b>Now at neop</b>Promos, GIFs and AI films</span></div>
+    <div class="iris" id="iris"><span class="chap"><b>Chapter one</b> The spark</span></div>
+  </section>
+
+  <section class="story wrap" id="story">
+    <div class="inner" style="position:relative;height:100%">
+      <span class="chap"><b>Chapter one</b> The spark</span>
+      <div class="frame">
+        <div class="slines" id="slines">
+          <div class="sline">Mansoura. A street. A logo on a wall.</div>
+          <div class="sline">Everyone else walked past a sign.</div>
+          <div class="sline">Basel saw it <em>move.</em></div>
+        </div>
+        <div class="wall" aria-hidden="true">
+          <svg viewBox="0 0 400 400" id="wallsvg">
+            <g id="bricks" opacity=".22" stroke="#1C1A33" stroke-width="2" fill="none"></g>
+            <g id="motion" stroke="#1C1A33" stroke-width="6" stroke-linecap="round" opacity="0">
+              <path d="M60 140h50"/><path d="M40 200h70"/><path d="M60 260h50"/>
+            </g>
+            <g id="sign" style="transform-origin:200px 200px">
+              <circle cx="200" cy="200" r="110" fill="#E8DCCB" stroke="#1C1A33" stroke-width="6" id="signbg"/>
+              <text x="200" y="238" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="800" font-size="120" fill="#1C1A33">B</text>
+            </g>
+            <g id="pops">
+              <circle cx="330" cy="90" r="18" fill="#FFD45C" stroke="#1C1A33" stroke-width="4"/>
+              <rect x="300" y="300" width="36" height="36" rx="10" fill="#5EA8FF" stroke="#1C1A33" stroke-width="4"/>
+              <path d="M70 70l26 15-26 15z" fill="#FF8FB8" stroke="#1C1A33" stroke-width="4" stroke-linejoin="round"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="fno">frame<b id="sfr">0001</b></div>
+    </div>
+  </section>
+
+  <i class="anchor" data-state="1" data-name="Noon"></i>
+  <section class="statement wrap" id="about">
+    <div class="inner">
+      <span class="chap"><b>Chapter two</b> The craft</span>
+      <p id="say">I used to see logos on the street and imagine them moving in my head. That spark became my craft: helping brands move, and move people.</p>
+      <span class="sig">Basel, in his own words</span>
+    </div>
+  </section>
+
+  <div class="mq" aria-hidden="true"><div class="tr" id="mqtr">
+    <span><i></i>Logo animation</span><span class="it"><i></i>Promos</span><span><i></i>AI films</span><span class="it"><i></i>GIF packs</span><span><i></i>Social motion</span>
+    <span><i></i>Logo animation</span><span class="it"><i></i>Promos</span><span><i></i>AI films</span><span class="it"><i></i>GIF packs</span><span><i></i>Social motion</span>
+  </div></div>
+
+  <i class="anchor" data-state="2" data-name="Afternoon"></i>
+  <section class="wrap" id="work">
+    <div class="inner">
+      <div class="sh"><span class="chap"><b>Chapter three</b> The work</span><h2>Selected work</h2><p>Five projects from the last year. Keep scrolling and each one lands on top of the last.</p></div>
+      <div class="stack" id="stack">
+        <a class="card" style="--i:0;--bg:#F6A93B" href="https://lnkd.in/dfc_x-ee" target="_blank" rel="noopener" data-cur="View">
+          <div class="txt"><span class="no">01 of 05</span><div><h3>Al Arabiya promo and GIF pack</h3><p>The launch promo and a full set of animated GIFs for a long-awaited Al Arabiya project, made with the neop team.</p></div><div class="tags"><span>Promo</span><span>GIF pack</span><span>With neop</span></div></div>
+          <div class="vis v-gif"><span class="stk s1">GIF</span><span class="stk s2">wow</span><span class="stk s3">yalla</span><span class="stk s4">promo</span></div>
+        </a>
+        <a class="card dark" style="--i:1;--bg:#0B4A36" href="#contact" data-cur="View">
+          <div class="txt"><span class="no">02 of 05</span><div><h3>Saudi National Day 96</h3><p>A film made entirely with AI, about a land that grew glory and kept its roots. One of the projects he was most excited about.</p></div><div class="tags"><span>AI film</span><span>National Day</span><span>2026</span></div></div>
+          <div class="vis v-ksa"><span class="n96">96</span><i class="ray" style="rotate:-30deg;--r2:-24deg"></i><i class="ray" style="rotate:-12deg;--r2:-6deg"></i><i class="ray" style="rotate:8deg;--r2:14deg"></i><i class="ray" style="rotate:26deg;--r2:32deg"></i><span class="ar">عزّنا بطبعنا</span></div>
+        </a>
+        <a class="card dark" style="--i:2;--bg:#221D63" href="#contact" data-cur="View">
+          <div class="txt"><span class="no">03 of 05</span><div><h3>Ramadan with neop</h3><p>An all-AI Ramadan film about the memories each generation hands to the next, and the gathering that stays the best part.</p></div><div class="tags"><span>AI film</span><span>Ramadan</span><span>With neop</span></div></div>
+          <div class="vis v-ram"><div class="stars"></div><div class="cres"></div><span class="lan" style="left:12%;--h:70px"><b></b></span><span class="lan" style="left:32%;--h:120px;animation-delay:-1s"><b></b></span><span class="lan" style="left:52%;--h:50px;animation-delay:-2s"><b></b></span></div>
+        </a>
+        <a class="card" style="--i:3;--bg:#FFC4D8" href="#contact" data-cur="View">
+          <div class="txt"><span class="no">04 of 05</span><div><h3>neop.sa promo</h3><p>From idea to motion: the promo for neop.sa, where a single dot travels a curve and becomes a whole brand story.</p></div><div class="tags"><span>Promo</span><span>Brand motion</span></div></div>
+          <div class="vis v-neop"><span class="ar">من الفكرة للحركة</span><svg viewBox="0 0 660 260"><path class="path" d="M60 200 C 160 40, 260 40, 330 140 S 520 260, 600 90" fill="none" stroke="#FF7A3D" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="200" r="16" fill="#FFD45C" stroke="#1C1A33" stroke-width="3"/><circle class="ball" r="22" fill="#1C1A33"/></svg></div>
+        </a>
+        <a class="card dark" style="--i:4;--bg:#1C1A33" href="https://lnkd.in/eQK4sFMV" target="_blank" rel="noopener" data-cur="Play">
+          <div class="txt"><span class="no">05 of 05</span><div><h3>Showreel 2025</h3><p>A short cut of the year's work. Best watched with the sound on.</p></div><div class="tags"><span>Showreel</span><span>Watch on Behance</span></div></div>
+          <div class="vis v-reel"><div class="strip"><i style="background:#FF7A3D"></i><i style="background:#5EA8FF"></i><i style="background:#FFD45C"></i><i style="background:#5FD6A8"></i><i style="background:#FF8FB8"></i><i style="background:#7A6CFF"></i><i style="background:#FF7A3D"></i><i style="background:#5EA8FF"></i><i style="background:#FFD45C"></i><i style="background:#5FD6A8"></i><i style="background:#FF8FB8"></i><i style="background:#7A6CFF"></i></div><span class="big"></span></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <i class="anchor" data-state="3" data-name="Sunset"></i>
+  <section class="film" id="frames">
+    <div class="wrap"><div class="inner head">
+      <div><span class="chap"><b>Chapter four</b> Frame by frame</span><h2>How a project moves</h2></div>
+      <div class="count">frame<b id="ffr">001 / 120</b></div>
+    </div></div>
+    <div class="band"><div class="reelx" id="reelx">
+      <div class="fcell" style="background:var(--butter)"><span class="shape"></span><span class="fn">Frame 001</span><div><h3>Find the idea</h3><p>One sentence first: what should people feel when the logo stops moving?</p></div></div>
+      <div class="fcell" style="background:var(--sky)"><span class="shape"></span><span class="fn">Frame 024</span><div><h3>Board it</h3><p>Rough frames timed to the voice-over or the music, before a single keyframe exists.</p></div></div>
+      <div class="fcell" style="background:var(--pink)"><span class="shape"></span><span class="fn">Frame 048</span><div><h3>Animate with intent</h3><p>Curves, spacing and overshoot tuned until the motion carries the brand's personality.</p></div></div>
+      <div class="fcell" style="background:var(--mint)"><span class="shape"></span><span class="fn">Frame 072</span><div><h3>Add the AI layer</h3><p>Generated footage where it serves the story, directed and cut like any other shot.</p></div></div>
+      <div class="fcell" style="background:var(--tangerine)"><span class="shape"></span><span class="fn">Frame 096</span><div><h3>Polish the last 10%</h3><p>Sound, secondary motion and exports for every ratio, from a 9:16 story to a 16:9 screen.</p></div></div>
+      <div class="fcell motto"><span class="fn">Frame 120</span><div><span class="ar">الحركة فكرة مش بركة</span><p>Motion is a thought, not luck.</p></div></div>
+    </div></div>
+  </section>
+
+  <i class="anchor" data-state="3.4" data-name="Golden hour"></i>
+  <section class="panel wrap" id="more">
+    <div class="inner">
+      <div class="sh"><span class="chap"><b>Chapter five</b> Between frames</span><h2>A little more Basel</h2><p>The person behind the keyframes.</p></div>
+      <div class="bento">
+        <div class="tile t-quote"><h4>His motto</h4><span class="ar">الحركة فكرة مش بركة</span><p>Motion is a thought, not a lucky accident. Every move should have a reason.</p></div>
+        <div class="tile t-reel"><h4>Now playing</h4><p>Showreel 2025, a short cut of a year of work.</p><div class="player"><a href="https://lnkd.in/eQK4sFMV" target="_blank" rel="noopener" aria-label="Watch Showreel 2025 on Behance"></a><div class="bar"><i></i></div><time>0:42</time></div></div>
+        <div class="tile t-ball"><h4>Top skill</h4><p>Animation. Squash and stretch included.</p><div class="floor"></div><div class="b"></div></div>
+        <div class="tile t-time"><h4>Local time</h4><div class="clock" id="clock">--:--</div><p>in Mansoura, Egypt.</p></div>
+        <div class="tile t-ai"><span class="big">2</span><h4>full films made with AI</h4><p>Ramadan and Saudi National Day 96, generated, directed and animated end to end.</p></div>
+        <div class="tile t-tools"><h4>Day to day</h4><span class="chip">Motion designer at neop</span><span class="chip">After Effects</span><span class="chip">Illustrator</span><span class="chip">Premiere Pro</span><span class="chip">AI video tools</span><span class="chip">Mansoura University</span></div>
+      </div>
+    </div>
+  </section>
+
+  <i class="anchor" data-state="4" data-name="Night"></i>
+  <section class="night" id="contact">
+    <div class="stars"></div>
+    <div class="moonbig"></div>
+    <span class="lan" style="left:10%;--h:120px"><b></b></span>
+    <span class="lan" style="left:22%;--h:60px;animation-delay:-1.2s"><b></b></span>
+    <span class="lan" style="right:12%;--h:150px;animation-delay:-.6s"><b></b></span>
+    <span class="lan" style="right:26%;--h:80px;animation-delay:-2s"><b></b></span>
+    <div class="content wrap"><div class="inner">
+      <span class="chap"><b>Chapter six</b> After sunset</span>
+      <p class="ar top" style="margin:14px 0 0">خلّي فكرتك تتحرك</p>
+      <h2 id="nh">Let's make stories move, <em>frame by frame.</em></h2>
+      <p>Got a logo that wants to move, a launch promo or a Ramadan film? Send Basel a message and tell him about it.</p>
+      <div class="btns">
+        <a class="btn mag" href="https://www.linkedin.com/in/basel-zidan/" target="_blank" rel="noopener"><span class="t">Message Basel on LinkedIn</span></a>
+        <a class="btn soft mag" href="https://lnkd.in/eQK4sFMV" target="_blank" rel="noopener"><span class="t">See his Behance</span></a>
+      </div>
+      <div class="giant" aria-hidden="true"><span>B</span><span>a</span><span>s</span><span>e</span><span>l</span></div>
+      <div class="foot"><span>© 2026 Basel Zidan</span><span>Draft portfolio, content from his public profile</span><a href="#top">Back to morning</a></div>
+    </div></div>
+  </section>
+</main>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
