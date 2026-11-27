@@ -411,13 +411,6 @@ export function createAvatar(canvas: HTMLCanvasElement, reduced: boolean) {
     const hpx = ((HEIGHT * base) / (halfH * 2)) * H;
     return Math.abs(cx - sx) < hpx * 0.3 && Math.abs(cy - sy) < hpx * 0.55;
   };
-  /** Basel's box on screen, for things on the page that he can bump into. */
-  const rect = () => {
-    if (!rig.visible) return null;
-    const p = rig.position.clone().add(new THREE.Vector3(0, HEIGHT * base * 0.5, 0)).project(camera);
-    const sx = ((p.x + 1) / 2) * W, sy = ((1 - p.y) / 2) * H, hpx = ((HEIGHT * base) / (halfH * 2)) * H;
-    return { x: sx - hpx * 0.22, y: sy - hpx * 0.5, w: hpx * 0.44, h: hpx, cx: sx, cy: sy };
-  };
   addEventListener("pointerdown", (e) => {
     if ((e.target as HTMLElement).closest("a,button")) return;
     if (overBasel(e.clientX, e.clientY)) doTrick();
@@ -485,5 +478,5 @@ export function createAvatar(canvas: HTMLCanvasElement, reduced: boolean) {
   if (!reduced) scheduleBlink();
 
   if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__basel = { rig, turn, camera, actions, scene, doTrick, get current() { return current; } };
-  return { ready, intro, goTo, wake, say, rect };
+  return { ready, intro, goTo, wake, say };
 }
