@@ -141,6 +141,27 @@ if (!RM) {
   $("#iris").style.display = "none";
 }
 
+/* ---------- neop logo takeover: the red dot grows into the screen and "renders" the work ---------- */
+{
+  const dot = $(".to-dot"), tc = $("#toTc"), pct = $("#toPct"), bar = $("#toBar");
+  const cover = () => { const r = dot.getBoundingClientRect(); return (Math.hypot(innerWidth, innerHeight) / Math.max(1, r.width)) * 1.15; };
+  const tcd = (f: number) => { const fr = f % 24, s = Math.floor(f / 24) % 60, m = Math.floor(f / 1440) % 60; return ["00", m, s, fr].map((n) => String(n).padStart(2, "0")).join(":"); };
+  const prog = { p: 0 };
+  const show = () => { tc.textContent = tcd(Math.round(prog.p * 30 * 24)); pct.textContent = String(Math.round(prog.p * 100)); };
+  if (RM) { gsap.set(".to-word", { opacity: 0 }); gsap.set(".takeover", { background: "#EE2250" }); gsap.set(".to-in", { opacity: 1 }); prog.p = 1; show(); gsap.set(bar, { scaleX: 1 }); }
+  else gsap.timeline({ scrollTrigger: { trigger: ".takeover", start: "top top", end: "+=220%", pin: true, scrub: 0.8, invalidateOnRefresh: true } })
+    .fromTo(".to-word", { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(2)" }, 0)
+    .to(dot, { y: "-0.5em", duration: 0.25, ease: "power2.out" }, 0.55)
+    .to(dot, { y: "0.06em", scaleX: 1.2, scaleY: 0.82, duration: 0.2, ease: "power2.in" }, 0.8)
+    .to(".to-l", { xPercent: -140, opacity: 0, duration: 0.6, ease: "power3.in" }, 1)
+    .to(".to-r", { xPercent: 240, opacity: 0, duration: 0.6, ease: "power3.in" }, 1)
+    .to(dot, { scale: cover, duration: 1, ease: "expo.in" }, 1.05)
+    .to(".to-in", { opacity: 1, duration: 0.3 }, 1.95)
+    .fromTo(".to-big", { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.5, ease: "expo.out" }, 2)
+    .to(prog, { p: 1, duration: 1.4, ease: "none", onUpdate: show }, 2.1)
+    .fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 1.4, ease: "none" }, 2.1);
+}
+
 // created after the pins so their positions include the pin spacing
 /* ---------- where Basel stands in each chapter ---------- */
 const spots: [string, Parameters<typeof avatar.goTo>[0]][] = [[".hero", "hero"], [".story", "story"], ["#about", "craft"], ["#work", "work"], [".film", "frames"], [".panel", "more"], [".night", "night"]];
