@@ -350,3 +350,17 @@ body.pl-open{overflow:hidden}
 body.pl-open #avatar,body.pl-open .bubble,body.pl-open .scrub{opacity:0;transition:opacity .3s}
 @media(max-width:900px){.pl-box{flex-direction:column;gap:20px;align-items:stretch}.pl-frame{align-self:center}.pl-info{max-width:none}}
 .vplayer[hidden]{display:none}
+
+/* neop badge in the hero */
+.hello.neop{background:#0B0B0F;color:rgba(255,255,255,.72);padding:8px 16px;gap:10px;box-shadow:0 10px 30px -14px rgba(0,0,0,.6)}
+.hello .neo{display:inline-flex;align-items:center;font-family:var(--body);font-weight:800;font-size:21px;letter-spacing:-.04em;line-height:1;color:#fff;transform:translateY(-1px)}
+.hello .neo i{width:.62em;height:.62em;margin:0 .03em;border-radius:50%;background:#EE2250;display:inline-block;transform:translateY(.06em);animation:neop 2.4s cubic-bezier(.5,0,.3,1.6) infinite}
+@keyframes neop{0%,70%,100%{transform:translateY(.06em) scale(1)}80%{transform:translateY(-.22em) scale(.9,1.1)}90%{transform:translateY(.06em) scale(1.15,.85)}}
+@media (prefers-reduced-motion:reduce){.hello .neo i{animation:none}}
+
+/* scrollbar */
+html{scrollbar-width:thin;scrollbar-color:var(--ink) transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--ink);border-radius:999px;border:3px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:var(--tangerine);border-width:2px;background-clip:padding-box}
