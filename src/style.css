@@ -390,3 +390,6 @@ html{scrollbar-width:thin;scrollbar-color:var(--ink) transparent}
 
 .badge .neo-ic{width:auto;padding:0 12px;background:#0B0B0F}
 .badge .neo-ic .neo{font-size:20px}
+.pt-mail{display:inline-block;margin:-14px 0 28px;font-family:var(--display);font-weight:600;font-size:clamp(22px,3vw,44px);color:var(--ink);text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 3px no-repeat;transition:background-size .5s cubic-bezier(.7,0,.2,1);word-break:break-all}
+.pt-mail:hover{background-size:100% 3px}
+.pt-end .btns{flex-wrap:wrap}
