@@ -5,6 +5,7 @@ import Lenis from "lenis";
 import { initSky } from "./sky";
 import { createShapes } from "./three/shapes";
 import { createAvatar } from "./three/avatar";
+import { initPlayer } from "./player";
 
 gsap.registerPlugin(ScrollTrigger);
 if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).ScrollTrigger = ScrollTrigger;
@@ -150,6 +151,8 @@ ScrollTrigger.create({ onUpdate: pickZone });
 setInterval(pickZone, 250); // self-correct after jumps, fast flings and anchor links
 ScrollTrigger.addEventListener("refresh", () => requestAnimationFrame(pickZone));
 ScrollTrigger.create({ trigger: "#nh", refreshPriority: -1, start: "top 70%", onEnter: () => avatar.wake() });
+
+initPlayer(lenis, RM);
 
 /* ---------- magnetic buttons + cursor ---------- */
 if (FINE && !RM) {
