@@ -83,7 +83,7 @@ export function createShapes(canvas: HTMLCanvasElement, reduced: boolean, onHove
   let cur = 0, clock = 0, last = performance.now(), n = 0, hovering = false;
   const tmp = new THREE.Vector3();
   // skip rendering while an opaque chapter fills the screen (story, cards panel, night)
-  const covers = [...document.querySelectorAll<HTMLElement>(".story,.panel,.night,.takeover")];
+  const covers = [...document.querySelectorAll<HTMLElement>(".story,.panel,.night")];
   let covered = false;
   const frame = (now: number) => {
     requestAnimationFrame(frame);
