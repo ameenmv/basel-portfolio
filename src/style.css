@@ -311,3 +311,6 @@ body.over-basel{cursor:pointer}
   .story .frame{gap:20px;padding-block:120px 110px;align-content:center}
   .wall{max-width:220px}
 }
+
+/* stacked cards: a dim layer instead of a filter, so colors stay true until the card is covered */
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#1C1A33;opacity:var(--dim,0);pointer-events:none;z-index:4}

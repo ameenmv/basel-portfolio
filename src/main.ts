@@ -116,7 +116,12 @@ if (!RM) {
   $$<HTMLElement>(".sh h2,.film h2").forEach((h) => gsap.from(splitWords(h), { yPercent: 110, rotate: 5, stagger: 0.06, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: h, start: "top 88%" } }));
 
   const cards = $$<HTMLElement>(".card");
-  cards.forEach((c, i) => { if (i < cards.length - 1) gsap.to(c, { scale: 0.9, filter: "brightness(.7)", ease: "none", scrollTrigger: { trigger: cards[i + 1], start: "top bottom", end: "top 20%", scrub: true } }); });
+  // the card underneath shrinks as the next one arrives, and only dims once it is mostly covered
+  cards.forEach((c, i) => {
+    if (i === cards.length - 1) return;
+    gsap.to(c, { scale: 0.92, ease: "none", scrollTrigger: { trigger: cards[i + 1], start: "top 85%", end: "top 15%", scrub: true } });
+    gsap.fromTo(c, { "--dim": 0 }, { "--dim": 0.35, ease: "none", scrollTrigger: { trigger: cards[i + 1], start: "top 40%", end: "top 12%", scrub: true } });
+  });
   cards.forEach((c) => gsap.from(c.querySelectorAll("h3, .txt p, .tags span"), { y: 40, opacity: 0, stagger: 0.06, duration: 1, ease: "expo.out", scrollTrigger: { trigger: c, start: "top 70%" } }));
 
   const reelx = $("#reelx"), ffr = $("#ffr");
