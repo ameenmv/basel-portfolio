@@ -163,20 +163,30 @@ export function createAvatar(canvas: HTMLCanvasElement, reduced: boolean) {
     const fc = fb.getCenter(new THREE.Vector3()), fs = fb.getSize(new THREE.Vector3());
     const R = new THREE.Vector3(hs.x / 2, hs.y / 2, hs.z / 2);
 
-    // curls: dense on top and back, a fringe at the front, forehead kept open
-    const curls = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshMatcapMaterial({ matcap: matcaps.gray, color: new THREE.Color("#2c2326") }), 150);
+    // hair like his photos: a tall, curly crown, short faded sides, a few curls falling on the forehead
+    const N = 260;
+    const curls = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshMatcapMaterial({ matcap: matcaps.gray, color: new THREE.Color("#2a2124") }), N + 10);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
     let n = 0, guard = 0;
     const rnd = (a: number, b: number) => a + Math.random() * (b - a);
-    while (n < 150 && guard++ < 6000) {
-      const d = new THREE.Vector3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1));
+    const put = (p: THREE.Vector3, r: number) => { sc.setScalar(r); curls.setMatrixAt(n++, m4.compose(p, q, sc)); };
+    while (n < N && guard++ < 20000) {
+      const d = new THREE.Vector3(rnd(-1, 1), rnd(-0.2, 1), rnd(-1, 1));
       if (d.lengthSq() > 1 || d.lengthSq() < 0.05) continue;
       d.normalize();
-      const ok = d.y > 0.38 || (d.y > -0.05 && d.z < -0.1) || (d.y > 0.15 && Math.abs(d.x) > 0.75 && d.z < 0.3);
-      if (!ok || (d.z > 0.55 && d.y < 0.62)) continue;
-      const p = new THREE.Vector3(hc.x + d.x * R.x * 0.98, hc.y + d.y * R.y * 0.98 + hs.y * 0.03, hc.z + d.z * R.z * 0.98);
-      sc.setScalar(hs.x * rnd(0.075, 0.12));
-      curls.setMatrixAt(n++, m4.compose(p, q, sc));
+      const crown = d.y > 0.42; // the volume sits on top
+      const back = d.z < -0.25 && d.y > 0.05; // short at the back
+      if (!crown && !back) continue; // sides stay faded (the dark head texture shows)
+      if (d.z > 0.6 && d.y < 0.7) continue; // keep the forehead open
+      const lift = crown ? rnd(0.0, 0.16) * (0.6 + d.y) : rnd(0, 0.04); // stacked curls give the crown height
+      const out = 0.96 + lift;
+      const p = new THREE.Vector3(hc.x + d.x * R.x * out, hc.y + d.y * R.y * out + hs.y * (crown ? 0.06 : 0.02), hc.z + d.z * R.z * out);
+      put(p, hs.x * (crown ? rnd(0.06, 0.1) : rnd(0.045, 0.07)));
+    }
+    // a small fringe of curls dropping over the front of the crown
+    for (let i = 0; i < 10; i++) {
+      const x = rnd(-0.5, 0.5);
+      put(new THREE.Vector3(hc.x + x * R.x, hc.y + R.y * rnd(0.62, 0.78), hc.z + R.z * rnd(0.72, 0.86)), hs.x * rnd(0.055, 0.075));
     }
     curls.count = n;
     curls.frustumCulled = false;
@@ -422,7 +432,7 @@ export function createAvatar(canvas: HTMLCanvasElement, reduced: boolean) {
     // undo last frame's look offset (some clips have no head track, so the mixer would not reset it)
     if (headBone && hasBase) headBone.quaternion.copy(headBase);
     mixer?.update(dt);
-    if (headBone) { headBase.copy(headBone.quaternion); hasBase = true; }
+    if (headBone) { headBase.copy(headBone.quaternion); hasBase = true; headBone.scale.set(0.94, 1.12, 0.97); } // his face is longer than the base rig's
     // head follows the cursor, in world space so the bone's own axes don't matter
     look.lerp(mouse, 0.08);
     if (headBone && headBone.parent && faceMode !== "sleeping" && !trick?.isActive()) {
