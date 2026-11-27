@@ -6,6 +6,8 @@ import { initSky } from "./sky";
 import { createShapes } from "./three/shapes";
 import { createAvatar } from "./three/avatar";
 import { initPlayer } from "./player";
+import { initKinetic } from "./kinetic";
+import { liquidEdge } from "./liquid";
 
 gsap.registerPlugin(ScrollTrigger);
 if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).ScrollTrigger = ScrollTrigger;
@@ -140,6 +142,9 @@ if (!RM) {
   $(".night").style.clipPath = "none";
   $("#iris").style.display = "none";
 }
+
+initKinetic(RM, () => avatar.rect());
+liquidEdge($(".panel"), [251, 248, 255], () => lenis?.velocity ?? 0, RM);
 
 /* ---------- exit portal: the door opens and the camera flies through the light ---------- */
 {
