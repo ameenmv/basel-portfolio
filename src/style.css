@@ -364,3 +364,27 @@ html{scrollbar-width:thin;scrollbar-color:var(--ink) transparent}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--ink);border-radius:999px;border:3px solid transparent;background-clip:padding-box}
 ::-webkit-scrollbar-thumb:hover{background:var(--tangerine);border-width:2px;background-clip:padding-box}
+
+/* exit portal: a lit door at the end of the night; scrolling opens it and flies the camera through */
+.portal{position:relative;z-index:5;height:100svh;background:#070A24;color:var(--moon);overflow:hidden}
+.pt-stage{position:absolute;inset:0;display:grid;place-items:center;perspective:1100px}
+.pt-scene{position:relative;width:clamp(170px,18vw,240px);aspect-ratio:.62;will-change:transform}
+.pt-frame{position:absolute;inset:0;border-radius:10px 10px 0 0;box-shadow:0 0 0 10px #241d5c,0 0 0 12px rgba(255,236,190,.25);transform-style:preserve-3d}
+.pt-light{position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120% 90% at 50% 70%,#FFF6D6,var(--butter) 55%,#FFB43D);box-shadow:0 0 120px 30px rgba(255,200,90,0);transition:none}
+.pt-door{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#3a2b6e,#2B2472);transform-origin:0 50%;backface-visibility:hidden;box-shadow:inset 0 0 0 8px rgba(255,255,255,.04),inset 0 -40% 0 -20% rgba(0,0,0,.1)}
+.pt-door::before,.pt-door::after{content:"";position:absolute;left:14%;right:14%;border:2px solid rgba(255,255,255,.1);border-radius:6px}
+.pt-door::before{top:9%;height:36%}.pt-door::after{bottom:7%;height:36%}
+.pt-knob{position:absolute;right:11%;top:52%;width:14px;height:14px;border-radius:50%;background:var(--butter);box-shadow:0 0 14px rgba(255,212,92,.8)}
+.pt-sign{position:absolute;left:50%;top:-34px;transform:translateX(-50%);white-space:nowrap;font:700 11px/1.1 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--butter);text-align:center;opacity:.9}
+.pt-sign{top:20%;font-size:12px}
+.pt-spill{position:absolute;left:-30%;right:-30%;top:100%;height:70%;background:linear-gradient(rgba(255,212,92,.55),transparent);clip-path:polygon(30% 0,70% 0,100% 100%,0 100%);opacity:0;filter:blur(6px)}
+.pt-cap{position:absolute;bottom:14vh;left:0;right:0;text-align:center;margin:0;font-family:var(--display);font-size:clamp(22px,2.4vw,34px);font-weight:600}
+.pt-cap em{font-weight:400;opacity:.7}
+.pt-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink);padding:0 20px;opacity:0;visibility:hidden}
+.pt-k{font:700 13px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.pt-end h2{font-family:var(--display);font-weight:800;font-size:clamp(56px,11vw,190px);line-height:.88;letter-spacing:-.04em;margin:18px 0 34px;font-variation-settings:"SOFT" 100,"opsz" 144}
+.pt-end h2 em{font-weight:400}
+.pt-end .btns{justify-content:center}
+.pt-end .btn.soft{background:rgba(28,26,51,.1);color:var(--ink)}
+.pt-end .foot{position:absolute;left:20px;right:20px;bottom:0;padding:16px 0 70px;border-top-color:rgba(28,26,51,.2);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;opacity:.7}
+.pt-end .foot a{color:inherit}

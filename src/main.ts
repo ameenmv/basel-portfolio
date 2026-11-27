@@ -141,6 +141,21 @@ if (!RM) {
   $("#iris").style.display = "none";
 }
 
+/* ---------- exit portal: the door opens and the camera flies through the light ---------- */
+{
+  const scene = $(".pt-scene");
+  const cover = () => { const r = scene.getBoundingClientRect(), w = r.width / ((gsap.getProperty(scene, "scale") as number) || 1); return Math.max(innerWidth / (w * 0.8), innerHeight / (w / 0.62 * 0.8)) * 1.6; };
+  if (RM) gsap.set(".pt-end", { opacity: 1, visibility: "visible", backgroundColor: "#FFD45C" });
+  else gsap.timeline({ scrollTrigger: { trigger: ".portal", start: "top top", end: "+=200%", pin: true, scrub: 0.8, invalidateOnRefresh: true } })
+    .to(".pt-door", { rotateY: -112, duration: 1, ease: "power2.inOut" }, 0)
+    .to(".pt-spill", { opacity: 1, duration: 0.8 }, 0.2)
+    .to(".pt-light", { boxShadow: "0 0 160px 50px rgba(255,200,90,.55)", duration: 0.8 }, 0.2)
+    .to(".pt-cap", { opacity: 0, y: 20, duration: 0.4 }, 0.3)
+    .to(scene, { scale: cover, duration: 1.3, ease: "expo.in" }, 1)
+    .to(".pt-end", { autoAlpha: 1, backgroundColor: "#FFD45C", duration: 0.2 }, 2.2)
+    .fromTo(".pt-end > *:not(.foot)", { y: 60, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.08, duration: 0.5, ease: "expo.out" }, 2.25);
+}
+
 // created after the pins so their positions include the pin spacing
 /* ---------- where Basel stands in each chapter ---------- */
 const spots: [string, Parameters<typeof avatar.goTo>[0]][] = [[".hero", "hero"], [".story", "story"], ["#about", "craft"], ["#work", "work"], [".film", "frames"], [".panel", "more"], [".night", "night"]];
