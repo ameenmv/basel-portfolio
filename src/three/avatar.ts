@@ -8,7 +8,7 @@ import gsap from "gsap";
  * dark curly hair (instanced curls on the head bone), round glasses, black tee and jeans.
  */
 
-export type SpotKey = "hero" | "story" | "craft" | "work" | "frames" | "more" | "night";
+export type SpotKey = "hero" | "story" | "craft" | "graph" | "work" | "frames" | "more" | "night";
 type Spot = { x: number; y: number; mx: number; my: number; anim: string; say?: string };
 
 // Feet position in screen space (-1..1). x/y for wide screens, mx/my for phones.
@@ -17,6 +17,7 @@ const SPOTS: Record<SpotKey, Spot> = {
   hero: { x: 0.5, y: -0.66, mx: 0.38, my: 0.2, anim: "t-idle", say: "أهلًا، أنا باسل! يلا نحرّك فكرتك" },
   story: { x: 0.9, y: -0.88, mx: -0.8, my: -0.97, anim: "t-idle", say: "دي كانت أول مرة شفت فيها لوجو بيتحرك" },
   craft: { x: -0.84, y: -0.84, mx: -0.8, my: -0.97, anim: "contact-idle", say: "ده كلامي بجد" },
+  graph: { x: 0.9, y: 0.05, mx: 0.82, my: 0.42, anim: "contact-idle", say: "اسحب الـ handles كده" },
   work: { x: 0.9, y: -0.86, mx: 0.8, my: -0.97, anim: "t-idle", say: "دول أحب شغل عملته السنة دي" },
   frames: { x: 0.86, y: -0.86, mx: 0.8, my: -0.97, anim: "contact-idle", say: "كل فريم ليه سبب" },
   more: { x: -0.9, y: -0.86, mx: -0.8, my: -0.97, anim: "t-idle", say: "اضغط عليّا، عندي حركات" },

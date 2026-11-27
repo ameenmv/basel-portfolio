@@ -6,6 +6,7 @@ import { initSky } from "./sky";
 import { createShapes } from "./three/shapes";
 import { createAvatar } from "./three/avatar";
 import { initPlayer } from "./player";
+import { initGraph } from "./graph";
 
 gsap.registerPlugin(ScrollTrigger);
 if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).ScrollTrigger = ScrollTrigger;
@@ -141,6 +142,8 @@ if (!RM) {
   $("#iris").style.display = "none";
 }
 
+initGraph(RM);
+
 /* ---------- exit portal: the door opens and the camera flies through the light ---------- */
 {
   const scene = $(".pt-scene");
@@ -158,7 +161,7 @@ if (!RM) {
 
 // created after the pins so their positions include the pin spacing
 /* ---------- where Basel stands in each chapter ---------- */
-const spots: [string, Parameters<typeof avatar.goTo>[0]][] = [[".hero", "hero"], [".story", "story"], ["#about", "craft"], ["#work", "work"], [".film", "frames"], [".panel", "more"], [".night", "night"]];
+const spots: [string, Parameters<typeof avatar.goTo>[0]][] = [[".hero", "hero"], [".story", "story"], ["#about", "craft"], ["#timeline", "graph"], ["#work", "work"], [".film", "frames"], [".panel", "more"], [".night", "night"]];
 // the active chapter is the last one whose start has been passed (pinned sections make element heights useless here)
 const zones = spots.map(([sel, key]) => ({ key, st: ScrollTrigger.create({ trigger: sel, refreshPriority: -1, start: "top 55%", end: "bottom 45%" }) }));
 const pickZone = () => { const y = scrollY; let k: (typeof zones)[number]["key"] = "hero"; zones.forEach((z) => { if (y >= z.st.start) k = z.key; }); avatar.goTo(k); };
