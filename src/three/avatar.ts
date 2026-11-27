@@ -14,13 +14,13 @@ type Spot = { x: number; y: number; mx: number; my: number; anim: string; say?: 
 // Feet position in screen space (-1..1). x/y for wide screens, mx/my for phones.
 // Each spot sits in the empty margin of its chapter so Basel never covers the copy.
 const SPOTS: Record<SpotKey, Spot> = {
-  hero: { x: 0.5, y: -0.66, mx: 0.5, my: 0.08, anim: "t-idle", say: "أهلًا، أنا باسل! يلا نحرّك فكرتك" },
-  story: { x: 0.9, y: -0.88, mx: 0.68, my: -0.9, anim: "t-idle", say: "دي كانت أول مرة شفت فيها لوجو بيتحرك" },
-  craft: { x: -0.84, y: -0.84, mx: 0.7, my: -0.9, anim: "contact-idle", say: "ده كلامي بجد" },
-  work: { x: 0.9, y: -0.86, mx: 0.72, my: -0.92, anim: "t-idle", say: "دول أحب شغل عملته السنة دي" },
-  frames: { x: 0.86, y: -0.86, mx: 0.7, my: -0.92, anim: "contact-idle", say: "كل فريم ليه سبب" },
-  more: { x: -0.9, y: -0.86, mx: -0.7, my: -0.92, anim: "t-idle", say: "اضغط عليّا، عندي حركات" },
-  night: { x: -0.8, y: -0.84, mx: -0.66, my: -0.9, anim: "sleeping" },
+  hero: { x: 0.5, y: -0.66, mx: 0.38, my: 0.2, anim: "t-idle", say: "أهلًا، أنا باسل! يلا نحرّك فكرتك" },
+  story: { x: 0.9, y: -0.88, mx: -0.8, my: -0.97, anim: "t-idle", say: "دي كانت أول مرة شفت فيها لوجو بيتحرك" },
+  craft: { x: -0.84, y: -0.84, mx: -0.8, my: -0.97, anim: "contact-idle", say: "ده كلامي بجد" },
+  work: { x: 0.9, y: -0.86, mx: 0.8, my: -0.97, anim: "t-idle", say: "دول أحب شغل عملته السنة دي" },
+  frames: { x: 0.86, y: -0.86, mx: 0.8, my: -0.97, anim: "contact-idle", say: "كل فريم ليه سبب" },
+  more: { x: -0.9, y: -0.86, mx: -0.8, my: -0.97, anim: "t-idle", say: "اضغط عليّا، عندي حركات" },
+  night: { x: -0.8, y: -0.84, mx: -0.84, my: -0.97, anim: "sleeping" },
 };
 
 const FACE = { default: [0, 1, 2, 3], sleeping: 4, proud: [12, 13, 14, 15] };
@@ -68,7 +68,7 @@ export function createAvatar(canvas: HTMLCanvasElement, reduced: boolean) {
     renderer.setSize(W, H, false);
     camera.aspect = W / H; camera.updateProjectionMatrix();
     halfH = Math.tan((camera.fov * Math.PI) / 360) * 12; halfW = halfH * camera.aspect;
-    base = mobile ? 0.62 : Math.min(1, Math.max(0.75, H / 900));
+    base = mobile ? (current && current !== "hero" ? 0.5 : 0.62) : Math.min(1, Math.max(0.75, H / 900));
     if (current) { travel?.kill(); trick?.kill(); placeAt(current); }
   };
 
@@ -248,6 +248,7 @@ export function createAvatar(canvas: HTMLCanvasElement, reduced: boolean) {
     if (!mixer || k === current) return;
     const prev = current;
     current = k;
+    if (mobile) base = k === "hero" ? 0.62 : 0.5; // smaller in the corner on phones, where text fills the width
     const spot = SPOTS[k];
     trick?.kill(); travel?.kill(); clearBox();
     if (!prev || reduced) {
@@ -389,6 +390,10 @@ export function createAvatar(canvas: HTMLCanvasElement, reduced: boolean) {
     mouse.set((e.clientX / W) * 2 - 1, -(e.clientY / H) * 2 + 1);
     lastMove = performance.now(); bored = false;
   }, { passive: true });
+  // phones have no cursor: scrolling and touching count as activity too
+  const markActive = () => { lastMove = performance.now(); bored = false; };
+  addEventListener("scroll", markActive, { passive: true });
+  addEventListener("touchstart", markActive, { passive: true });
   const overBasel = (cx: number, cy: number) => {
     if (!rig.visible) return false;
     const p = rig.position.clone().add(new THREE.Vector3(0, HEIGHT * base * 0.5, 0)).project(camera);
@@ -436,16 +441,19 @@ export function createAvatar(canvas: HTMLCanvasElement, reduced: boolean) {
       faceTex.offset.set((f % 4) * 0.25, (3 - Math.floor(f / 4)) * 0.25);
     }
     stepBits(dt);
-    if (!bored && current && current !== "night" && performance.now() - lastMove > 9000 && !busy()) {
+    if (!bored && current && current !== "night" && performance.now() - lastMove > 12000 && !busy()) {
       bored = true; say("لسه هنا؟ اضغط عليّا أو كمّل سكرول", 3200);
     }
     // the speech bubble rides above his head and stays on screen
     if (headBone && bubble.classList.contains("show")) {
       headBone.getWorldPosition(hp); hp.y += 0.55 * base; hp.project(camera);
       const x = ((hp.x + 1) / 2) * W, y = ((1 - hp.y) / 2) * H;
-      const left = x > W * 0.55;
+      // keep the whole bubble on screen; the tail points toward his side
+      const bw = bubbleText.offsetWidth || 200, pad = 14, VW = document.documentElement.clientWidth || W;
+      const left = x > VW * 0.5;
+      const bx = Math.min(VW - pad - bw, Math.max(pad, left ? x - bw * 0.8 : x - bw * 0.2));
       bubble.classList.toggle("left", left);
-      bubble.style.transform = `translate(${Math.round(Math.min(W - 16, Math.max(16, x)))}px,${Math.round(Math.max(96, y))}px)`;
+      bubble.style.transform = `translate(${Math.round(bx)}px,${Math.round(Math.max(96, y))}px)`;
     }
     renderer.render(scene, camera);
   }

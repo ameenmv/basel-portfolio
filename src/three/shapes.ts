@@ -76,7 +76,7 @@ export function createShapes(canvas: HTMLCanvasElement, reduced: boolean, onHove
     const f = clamp(Math.floor(state), 0, 3), k = ez(clamp(state - f, 0, 1)), a = STATES[f][i], b = STATES[f + 1][i];
     let x = lerp(a[0], b[0], k), y = lerp(a[1], b[1], k); const z = lerp(a[2], b[2], k); let s = lerp(a[3], b[3], k);
     const nar = clamp(aspect / 1.75, 0.42, 1);
-    if (nar < 1) { x *= nar * 1.15; if (state < 0.7) { x = x * 0.9 - 0.6; y = y * 0.8 + 1.7; } s *= 0.62 + 0.38 * nar; }
+    if (nar < 1) { x *= nar * 1.15; if (state < 0.7) { x = x * 0.9 - 0.6; y = y * 0.7 + 2.3; s *= 0.85; } s *= 0.62 + 0.38 * nar; }
     return [x, y, z, s];
   };
 
