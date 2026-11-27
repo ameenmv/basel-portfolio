@@ -7,6 +7,7 @@ import { createShapes } from "./three/shapes";
 import { createAvatar } from "./three/avatar";
 
 gsap.registerPlugin(ScrollTrigger);
+if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).ScrollTrigger = ScrollTrigger;
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FINE = matchMedia("(hover:hover) and (pointer:fine)").matches;
 const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as T;
@@ -23,7 +24,7 @@ function splitWords(el: HTMLElement) {
 /* ---------- smooth scroll ---------- */
 let lenis: Lenis | null = null;
 if (!RM) {
-  lenis = new Lenis({ lerp: 0.085 });
+  lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 1, touchMultiplier: 1.4, autoRaf: false });
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add((t) => lenis!.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -37,6 +38,7 @@ if (!RM) {
 /* ---------- 3D ---------- */
 const cur = $("#cur"), curLbl = cur.querySelector("span")!;
 const setCur = (on: boolean, label = "Squish") => { if (!FINE) return; if (on) { curLbl.textContent = label; cur.classList.add("big"); } else if (!document.querySelector("[data-cur]:hover")) cur.classList.remove("big"); };
+window.addEventListener("basel-hover", (e) => setCur((e as CustomEvent<boolean>).detail, "Click me"));
 try { createShapes($("#gl") as HTMLCanvasElement, RM, (on) => setCur(on)); } catch (e) { console.warn("Shapes unavailable", e); }
 const avatar = createAvatar($("#avatar") as HTMLCanvasElement, RM);
 initSky();
@@ -136,7 +138,12 @@ if (!RM) {
 // created after the pins so their positions include the pin spacing
 /* ---------- where Basel stands in each chapter ---------- */
 const spots: [string, Parameters<typeof avatar.goTo>[0]][] = [[".hero", "hero"], [".story", "story"], ["#about", "craft"], ["#work", "work"], [".film", "frames"], [".panel", "more"], [".night", "night"]];
-spots.forEach(([sel, key]) => ScrollTrigger.create({ trigger: sel, refreshPriority: -1, start: "top 55%", end: "bottom 45%", onToggle: (s) => s.isActive && avatar.goTo(key) }));
+// the active chapter is the last one whose start has been passed (pinned sections make element heights useless here)
+const zones = spots.map(([sel, key]) => ({ key, st: ScrollTrigger.create({ trigger: sel, refreshPriority: -1, start: "top 55%", end: "bottom 45%" }) }));
+const pickZone = () => { const y = scrollY; let k: (typeof zones)[number]["key"] = "hero"; zones.forEach((z) => { if (y >= z.st.start) k = z.key; }); avatar.goTo(k); };
+ScrollTrigger.create({ onUpdate: pickZone });
+setInterval(pickZone, 250); // self-correct after jumps, fast flings and anchor links
+ScrollTrigger.addEventListener("refresh", () => requestAnimationFrame(pickZone));
 ScrollTrigger.create({ trigger: "#nh", refreshPriority: -1, start: "top 70%", onEnter: () => avatar.wake() });
 
 /* ---------- magnetic buttons + cursor ---------- */

@@ -9,7 +9,7 @@ const ez = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3)
 
 export function createShapes(canvas: HTMLCanvasElement, reduced: boolean, onHover: (on: boolean) => void) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
@@ -82,7 +82,13 @@ export function createShapes(canvas: HTMLCanvasElement, reduced: boolean, onHove
 
   let cur = 0, clock = 0, last = performance.now(), n = 0, hovering = false;
   const tmp = new THREE.Vector3();
+  // skip rendering while an opaque chapter fills the screen (story, cards panel, night)
+  const covers = [...document.querySelectorAll<HTMLElement>(".story,.panel,.night")];
+  let covered = false;
   const frame = (now: number) => {
+    requestAnimationFrame(frame);
+    if (n % 8 === 0) covered = covers.some((el) => { const r = el.getBoundingClientRect(); return r.top <= 0 && r.bottom >= innerHeight; });
+    if (covered) { n++; last = now; return; }
     const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt; n++;
     const target = Number.isFinite(day.T) ? clamp(day.T, 0, 4) : 0;
     cur += (target - cur) * Math.min(1, dt * 3);
@@ -106,7 +112,6 @@ export function createShapes(canvas: HTMLCanvasElement, reduced: boolean, onHove
     cam.position.x = lerp(cam.position.x, ndc.x < 5 ? ndc.x * 0.35 : 0, 0.04); cam.position.y = lerp(cam.position.y, ndc.y < 5 ? ndc.y * 0.25 : 0, 0.04); cam.lookAt(0, 0, 0);
     if (ndc.x < 5 && n % 4 === 0) { const h = !!hit() && free(); if (h !== hovering) { hovering = h; onHover(h); } }
     renderer.render(scene, cam);
-    requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
 }

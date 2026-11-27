@@ -283,3 +283,10 @@ h1 .line > span{display:inline-block}
 .bubble.show{opacity:1}
 .bubble.show span{transform:translate(-20%,0) scale(1)}
 .bubble.left.show span{transform:translate(-80%,0) scale(1)}
+
+/* Lenis */
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+.lenis.lenis-stopped{overflow:hidden}
+body.over-basel{cursor:pointer}
