@@ -14,7 +14,7 @@ type Spot = { x: number; y: number; mx: number; my: number; anim: string; say?: 
 // Feet position in screen space (-1..1). x/y for wide screens, mx/my for phones.
 // Each spot sits in the empty margin of its chapter so Basel never covers the copy.
 const SPOTS: Record<SpotKey, Spot> = {
-  hero: { x: 0.5, y: -0.66, mx: 0.38, my: 0.2, anim: "t-idle", say: "أهلًا، أنا باسل! يلا نحرّك فكرتك" },
+  hero: { x: 0.3, y: -0.62, mx: 0.38, my: 0.2, anim: "t-idle", say: "أهلًا، أنا باسل! يلا نحرّك فكرتك" },
   story: { x: 0.9, y: -0.88, mx: -0.8, my: -0.97, anim: "t-idle", say: "دي كانت أول مرة شفت فيها لوجو بيتحرك" },
   craft: { x: -0.84, y: -0.84, mx: -0.8, my: -0.97, anim: "contact-idle", say: "ده كلامي بجد" },
   work: { x: 0.9, y: -0.86, mx: 0.8, my: -0.97, anim: "t-idle", say: "دول أحب شغل عملته السنة دي" },
@@ -451,6 +451,15 @@ export function createAvatar(canvas: HTMLCanvasElement, reduced: boolean) {
       faceTex.offset.set((f % 4) * 0.25, (3 - Math.floor(f / 4)) * 0.25);
     }
     stepBits(dt);
+    // self-heal: an interrupted jump or trick can leave him turned sideways or stuck in the travel pose
+    if (current && rig.visible && !busy()) {
+      const want = facing(rig.position.x);
+      turn.rotation.y = Math.atan2(Math.sin(turn.rotation.y), Math.cos(turn.rotation.y));
+      turn.rotation.y = THREE.MathUtils.lerp(turn.rotation.y, want, Math.min(1, dt * 4));
+      const rest = actions.get(restAnim());
+      if (rest && active !== rest && active?.getClip().name !== "wave" && active?.getClip().name !== "wake-up") play(restAnim(), 0.4);
+      if (Math.abs(rig.scale.y - base) > 0.001 && !gsap.isTweening(rig.scale)) rig.scale.setScalar(base);
+    }
     if (!bored && current && current !== "night" && performance.now() - lastMove > 12000 && !busy()) {
       bored = true; say("لسه هنا؟ اضغط عليّا أو كمّل سكرول", 3200);
     }
