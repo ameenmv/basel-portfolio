@@ -237,7 +237,8 @@ export function createAvatar(canvas: HTMLCanvasElement, reduced: boolean) {
   }
   const proud = (sec = 2.5) => { faceMode = "proud"; gsap.delayedCall(sec, () => { if (faceMode === "proud" && current !== "night") faceMode = "default"; }); };
 
-  function wave(text?: string) { play("wave", 0.25); proud(3); if (text) say(text); }
+  // the rig's "wave" clip is a seated, turned-away pose, so a greeting is a happy face and the line instead
+  function wave(text?: string) { proud(3); if (text) say(text); }
 
   // a squashy hop from the current spot; onApex fires at the top
   function hop(t: gsap.core.Timeline, height: number, dur: number, onApex?: () => void, spin = 0) {
