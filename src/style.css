@@ -156,7 +156,7 @@ h1 .line > span{display:inline-block}
 
 /* chapter 3: stacked work */
 .stack{display:grid;gap:5vh;padding-bottom:12vh}
-.card{position:sticky;top:calc(96px + var(--i) * 18px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);min-height:min(74svh,700px);border-radius:36px;overflow:hidden;text-decoration:none;color:var(--ink);background:var(--bg);box-shadow:0 -10px 60px -20px rgba(28,26,51,.35);transform-origin:50% 0;will-change:transform}
+.card{position:sticky;top:calc(96px + var(--i) * 10px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);min-height:min(74svh,700px,calc(100svh - 120px - var(--i) * 10px));border-radius:36px;overflow:hidden;text-decoration:none;color:var(--ink);background:var(--bg);box-shadow:0 -10px 60px -20px rgba(28,26,51,.35);transform-origin:50% 0;will-change:transform}
 .card .txt{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(24px,3.5vw,52px);gap:30px;min-width:0}
 .card .no{font-family:var(--display);font-style:italic;font-size:22px}
 .card h3{font-family:var(--display);font-weight:800;font-size:clamp(36px,4.6vw,76px);line-height:.92;letter-spacing:-.03em;margin:0 0 16px;font-variation-settings:"SOFT" 100,"opsz" 144}
