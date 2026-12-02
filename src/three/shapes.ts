@@ -61,7 +61,7 @@ export function createShapes(canvas: HTMLCanvasElement, reduced: boolean, onHove
   addEventListener("pointermove", (e) => { ndc.set((e.clientX / W) * 2 - 1, -(e.clientY / H) * 2 + 1); mouse.set(ndc.x * halfW, ndc.y * halfH); });
   const ray = new THREE.Raycaster();
   const hit = () => { ray.setFromCamera(ndc, cam); const h = ray.intersectObjects(objs.map((o) => o.m), false)[0]; return h && objs.find((o) => o.m === h.object); };
-  const free = () => { const el = document.elementFromPoint(((ndc.x + 1) / 2) * W, ((1 - ndc.y) / 2) * H); return !el || !el.closest(".story,.card,.panel,.night,.band,.mq,a,button,.loader"); };
+  const free = () => { const el = document.elementFromPoint(((ndc.x + 1) / 2) * W, ((1 - ndc.y) / 2) * H); return !document.body.classList.contains("pl-open") && (!el || !el.closest(".story,.card,.panel,.night,.band,.mq,a,button,.loader,.vplayer")); };
   addEventListener("pointerdown", (e) => {
     if ((e.target as HTMLElement).closest("a,button")) return;
     ndc.set((e.clientX / W) * 2 - 1, -(e.clientY / H) * 2 + 1);

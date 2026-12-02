@@ -15,7 +15,7 @@ type Spot = { x: number; y: number; mx: number; my: number; anim: string; say?: 
 // Each spot sits in the empty margin of its chapter so Basel never covers the copy.
 const SPOTS: Record<SpotKey, Spot> = {
   hero: { x: 0.3, y: -0.62, mx: 0.38, my: 0.2, anim: "t-idle", say: "أهلًا، أنا باسل! يلا نحرّك فكرتك" },
-  story: { x: 0.9, y: -0.88, mx: -0.8, my: -0.97, anim: "t-idle", say: "دي كانت أول مرة شفت فيها لوجو بيتحرك" },
+  story: { x: -0.86, y: -0.88, mx: -0.8, my: -0.97, anim: "t-idle", say: "اللوجو ده أنا اللي حركته، كمّل سكرول" },
   craft: { x: -0.84, y: -0.84, mx: -0.8, my: -0.97, anim: "contact-idle", say: "ده كلامي بجد" },
   work: { x: 0.9, y: -0.86, mx: 0.8, my: -0.97, anim: "t-idle", say: "دول أحب شغل عملته السنة دي" },
   frames: { x: 0.86, y: -0.86, mx: 0.8, my: -0.97, anim: "contact-idle", say: "كل فريم ليه سبب" },
@@ -163,33 +163,58 @@ export function createAvatar(canvas: HTMLCanvasElement, reduced: boolean) {
     const fc = fb.getCenter(new THREE.Vector3()), fs = fb.getSize(new THREE.Vector3());
     const R = new THREE.Vector3(hs.x / 2, hs.y / 2, hs.z / 2);
 
-    // hair like his photos: a tall, curly crown, short faded sides, a few curls falling on the forehead
-    const N = 260;
-    const curls = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshMatcapMaterial({ matcap: matcaps.gray, color: new THREE.Color("#2a2124") }), N + 10);
-    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
-    let n = 0, guard = 0;
+    // hair like his photos: one sculpted cap that hugs the skull, tall and curly on top,
+    // thin and close at the sides and back (the fade), with a few loose curls over the forehead
+    // the same flat colour as the hair painted on the head texture (46,40,40), so top and sides can never differ;
+    // the curls get their light and shade from per-vertex colours baked below instead of from lighting
+    const HAIR = new THREE.Color().setRGB(46 / 255, 40 / 255, 40 / 255, THREE.SRGBColorSpace);
+    const hairMat = new THREE.MeshBasicMaterial({ color: HAIR });
+    const capMat = new THREE.MeshBasicMaterial({ vertexColors: true });
+    const sm = (a: number, b: number, x: number) => { const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+    const ph = [Math.random() * 6, Math.random() * 6, Math.random() * 6];
+    const curlNoise = (x: number, y: number, z: number) => {
+      const a = Math.sin(6.3 * x + ph[0]) * Math.sin(5.9 * y + ph[1]) * Math.sin(6.7 * z + ph[2]);
+      const b = Math.sin(12.3 * x + ph[1]) * Math.sin(11.1 * y + ph[2]) * Math.sin(12.7 * z + ph[0]);
+      return Math.pow(Math.abs(a), 0.6) * 0.7 + Math.pow(Math.abs(b), 0.6) * 0.35; // rounded lumps, never dents
+    };
+    const capGeo = new THREE.SphereGeometry(1, 128, 96);
+    const pos = capGeo.attributes.position as THREE.BufferAttribute, d = new THREE.Vector3();
+    const cols = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) {
+      d.fromBufferAttribute(pos, i).normalize();
+      const side = Math.abs(d.x);
+      // where hair grows: hairline high at the front, lower round the back, the sides clipped short
+      const line = (d.z > 0 ? THREE.MathUtils.lerp(0.42, 0.5, d.z) : THREE.MathUtils.lerp(0.42, -0.3, -d.z)) - side * 0.5 * (1 - sm(0.45, 0.85, d.z)); // the sides come down to the ears
+      const grow = sm(line - 0.12, line + 0.22, d.y + side * 0.08);
+      const crown = sm(0.35, 0.9, d.y) * (1 - sm(0.45, 0.9, d.z) * 0.55); // volume on top, a bit less at the very front
+      const fade = 1 - sm(0.55, 0.95, side) * 0.85; // sides stay close to the skull
+      const lumps = curlNoise(d.x, d.y, d.z) * (0.05 + crown * 0.16) * fade; // big round curls that show in the silhouette
+      const r = grow > 0.01 ? 0.985 + grow * (0.03 + crown * 0.1 * fade + lumps) : 0.86; // bare areas tuck inside the head
+      const shade = 0.82 + Math.min(1, lumps / (0.05 + crown * 0.16 + 1e-4)) * 0.38; // crevices darker, curl tops lighter
+      cols[i * 3] = HAIR.r * shade; cols[i * 3 + 1] = HAIR.g * shade; cols[i * 3 + 2] = HAIR.b * shade;
+      pos.setXYZ(i, hc.x + d.x * R.x * r, hc.y + d.y * R.y * r + Math.pow(crown, 1.5) * hs.y * 0.09, hc.z + d.z * R.z * r); // height grows up as a dome, not out as a wall
+    }
+    capGeo.computeVertexNormals();
+    capGeo.setAttribute("color", new THREE.BufferAttribute(cols, 3));
+    const cap = new THREE.Mesh(capGeo, capMat);
+    cap.frustumCulled = false;
+
+    // (the head texture itself is painted with the hair colour; see public/textures/head-basel.webp)
+
+    // loose curls over the front of the crown
+    const curlGeo = new THREE.TorusGeometry(1, 0.55, 10, 18);
     const rnd = (a: number, b: number) => a + Math.random() * (b - a);
-    const put = (p: THREE.Vector3, r: number) => { sc.setScalar(r); curls.setMatrixAt(n++, m4.compose(p, q, sc)); };
-    while (n < N && guard++ < 20000) {
-      const d = new THREE.Vector3(rnd(-1, 1), rnd(-0.2, 1), rnd(-1, 1));
-      if (d.lengthSq() > 1 || d.lengthSq() < 0.05) continue;
-      d.normalize();
-      const crown = d.y > 0.42; // the volume sits on top
-      const back = d.z < -0.25 && d.y > 0.05; // short at the back
-      if (!crown && !back) continue; // sides stay faded (the dark head texture shows)
-      if (d.z > 0.6 && d.y < 0.7) continue; // keep the forehead open
-      const lift = crown ? rnd(0.0, 0.16) * (0.6 + d.y) : rnd(0, 0.04); // stacked curls give the crown height
-      const out = 0.96 + lift;
-      const p = new THREE.Vector3(hc.x + d.x * R.x * out, hc.y + d.y * R.y * out + hs.y * (crown ? 0.06 : 0.02), hc.z + d.z * R.z * out);
-      put(p, hs.x * (crown ? rnd(0.06, 0.1) : rnd(0.045, 0.07)));
+    const fringe = new THREE.InstancedMesh(curlGeo, hairMat, 9);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3();
+    for (let i = 0; i < 9; i++) {
+      const x = -0.55 + (i / 8) * 1.1 + rnd(-0.05, 0.05);
+      const y = 0.6 + rnd(-0.04, 0.06) - Math.abs(x) * 0.1;
+      const z = Math.sqrt(Math.max(0, 1 - x * x - y * y)) * 1.02;
+      q.setFromEuler(e.set(rnd(-0.6, 0.6), rnd(-0.6, 0.6), rnd(0, 3)));
+      sc.setScalar(hs.x * rnd(0.04, 0.055));
+      fringe.setMatrixAt(i, m4.compose(new THREE.Vector3(hc.x + x * R.x, hc.y + y * R.y + hs.y * 0.03, hc.z + z * R.z), q, sc));
     }
-    // a small fringe of curls dropping over the front of the crown
-    for (let i = 0; i < 10; i++) {
-      const x = rnd(-0.5, 0.5);
-      put(new THREE.Vector3(hc.x + x * R.x, hc.y + R.y * rnd(0.62, 0.78), hc.z + R.z * rnd(0.72, 0.86)), hs.x * rnd(0.055, 0.075));
-    }
-    curls.count = n;
-    curls.frustumCulled = false;
+    fringe.frustumCulled = false;
 
     // round glasses
     const gMat = new THREE.MeshMatcapMaterial({ matcap: matcaps.black, color: new THREE.Color("#3a2a24") });
@@ -210,7 +235,7 @@ export function createAvatar(canvas: HTMLCanvasElement, reduced: boolean) {
     glasses.add(bridge);
     glasses.traverse((o) => { o.renderOrder = 30; o.frustumCulled = false; });
 
-    const hair = new THREE.Group(); hair.add(curls);
+    const hair = new THREE.Group(); hair.add(cap, fringe);
     bone.attach(hair);
     bone.attach(glasses);
   }
@@ -406,7 +431,7 @@ export function createAvatar(canvas: HTMLCanvasElement, reduced: boolean) {
   addEventListener("scroll", markActive, { passive: true });
   addEventListener("touchstart", markActive, { passive: true });
   const overBasel = (cx: number, cy: number) => {
-    if (!rig.visible) return false;
+    if (!rig.visible || document.body.classList.contains("pl-open")) return false;
     const p = rig.position.clone().add(new THREE.Vector3(0, HEIGHT * base * 0.5, 0)).project(camera);
     const sx = ((p.x + 1) / 2) * W, sy = ((1 - p.y) / 2) * H;
     const hpx = ((HEIGHT * base) / (halfH * 2)) * H;

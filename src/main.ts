@@ -72,13 +72,31 @@ if (!RM) setInterval(() => {
   gsap.fromTo(b, { yPercent: 100, opacity: 0, rotate: 8 }, { yPercent: 0, opacity: 1, rotate: 0, duration: 1, ease: "elastic.out(1,.55)", delay: 0.4 });
 }, 2400);
 
-/* ---------- story wall ---------- */
-const bricks = $("#bricks");
-for (let r = 0; r < 10; r++) for (let c = 0; c < 6; c++) {
-  const rc = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-  rc.setAttribute("x", String(c * 80 - (r % 2 ? 40 : 0))); rc.setAttribute("y", String(r * 40)); rc.setAttribute("width", "80"); rc.setAttribute("height", "40");
-  bricks.appendChild(rc);
-}
+/* ---------- story: the neop logo as an image sequence on a canvas ----------
+   Seeking a <video> on every scroll tick stutters, so the 126 frames are stills. The canvas eases toward the
+   scroll position every animation frame and blends the two nearest frames, so motion stays smooth between them. */
+const slogo = $("#slogo") as HTMLCanvasElement, sctx = slogo.getContext("2d")!;
+const LOGO_FRAMES = 105; // the motion settles on frame 105; the source holds still after that
+const frames: HTMLImageElement[] = [];
+const loadFrames = () => { for (let i = 1; i <= LOGO_FRAMES; i++) { const im = new Image(); im.decoding = "async"; im.src = `/video/neop/${String(i).padStart(4, "0")}.webp`; frames.push(im); } };
+const ok = (im?: HTMLImageElement) => !!im && im.complete && im.naturalWidth > 0;
+let logoTarget = 0, logoShown = -1;
+const drawLogo = (f: number) => {
+  const a = Math.floor(f), b = Math.min(LOGO_FRAMES - 1, a + 1), k = f - a;
+  let A = a; while (A > 0 && !ok(frames[A])) A--; // fall back to the nearest frame that has loaded
+  if (!ok(frames[A])) return;
+  sctx.globalAlpha = 1; sctx.drawImage(frames[A], 0, 0, slogo.width, slogo.height);
+  if (k > 0.01 && A === a && ok(frames[b])) { sctx.globalAlpha = k; sctx.drawImage(frames[b], 0, 0, slogo.width, slogo.height); sctx.globalAlpha = 1; }
+};
+const logoAt = (f: number) => { logoTarget = Math.min(LOGO_FRAMES - 1, Math.max(0, f)); $("#sfr").textContent = String(Math.round(logoTarget) + 1).padStart(4, "0"); };
+gsap.ticker.add(() => {
+  const d = logoTarget - (logoShown < 0 ? logoTarget : logoShown);
+  const next = Math.abs(d) < 0.01 ? logoTarget : (logoShown < 0 ? logoTarget : logoShown) + d * 0.22;
+  if (next !== logoShown || frames.length && !ok(frames[Math.floor(next)])) { logoShown = next; drawLogo(next); }
+});
+loadFrames();
+frames[0].onload = () => drawLogo(Math.max(0, logoShown));
+if (RM) logoAt(LOGO_FRAMES - 1);
 const slines = $$<HTMLElement>(".sline").map(splitWords);
 
 /* ---------- scroll choreography ---------- */
@@ -89,19 +107,15 @@ if (!RM) {
     .fromTo("#iris", { clipPath: "circle(0% at 72% 50%)" }, { clipPath: "circle(150% at 72% 50%)", ease: "power3.in", duration: 0.8 }, 0.25)
     .from("#iris .chap", { opacity: 0, y: 20, duration: 0.2 }, 0.8);
 
-  slines.forEach((w, i) => i && gsap.set(w, { yPercent: 110 }));
-  gsap.timeline({ scrollTrigger: { trigger: ".story", start: "top top", end: "+=320%", pin: true, scrub: 1, onUpdate: (s) => ($("#sfr").textContent = String(Math.round(s.progress * 96) + 1).padStart(4, "0")) } })
-    .from("#sign", { scale: 0.7, rotate: -8, duration: 1, ease: "power2.out", svgOrigin: "200 200" }, 0)
-    .to(slines[0], { yPercent: -110, stagger: 0.03, duration: 0.6, ease: "power3.in" }, 1.2)
-    .to(slines[1], { yPercent: 0, stagger: 0.03, duration: 0.6, ease: "power3.out" }, 1.7)
-    .to("#sign", { rotate: 3, duration: 0.6, ease: "sine.inOut", svgOrigin: "200 200" }, 1.7)
-    .to(slines[1], { yPercent: -110, stagger: 0.03, duration: 0.6, ease: "power3.in" }, 2.9)
-    .to(slines[2], { yPercent: 0, stagger: 0.05, duration: 0.8, ease: "back.out(2)" }, 3.4)
-    .to("#signbg", { attr: { fill: "#FFD45C" }, duration: 0.4 }, 3.4)
-    .to("#sign", { keyframes: [{ scaleX: 1.25, scaleY: 0.75, duration: 0.15 }, { scaleX: 0.85, scaleY: 1.2, y: -40, duration: 0.25 }, { scaleX: 1, scaleY: 1, y: 0, rotate: -12, duration: 0.3 }, { rotate: 10, duration: 0.3 }, { rotate: 0, duration: 0.3 }], svgOrigin: "200 200" }, 3.4)
-    .to("#motion", { opacity: 1, x: -14, duration: 0.4 }, 3.6)
-    .from("#pops > *", { scale: 0, transformOrigin: "50% 50%", stagger: 0.12, duration: 0.5, ease: "back.out(3)" }, 3.7)
-    .to("#pops > *", { y: (i: number) => [-30, 26, -20][i], rotate: (i: number) => [40, -30, 60][i], transformOrigin: "50% 50%", duration: 0.8, ease: "sine.inOut" }, 4.3)
+  slines.forEach((w, i) => i && gsap.set(w, { yPercent: 110, opacity: 0 }));
+  const lf = { f: 0 };
+  gsap.timeline({ scrollTrigger: { trigger: ".story", start: "top top", end: "+=170%", pin: true, scrub: true } })
+    .fromTo(".reelbox", { scale: 0.86, rotate: -3 }, { scale: 1, rotate: 0, duration: 0.6, ease: "power2.out" }, 0)
+    .to(lf, { f: LOGO_FRAMES - 1, duration: 4.4, ease: "none", onUpdate: () => logoAt(lf.f) }, 0.3)
+    .to(slines[0], { yPercent: -110, opacity: 0, stagger: 0.03, duration: 0.6, ease: "power3.in" }, 1.2)
+    .to(slines[1], { yPercent: 0, opacity: 1, stagger: 0.03, duration: 0.6, ease: "power3.out" }, 1.7)
+    .to(slines[1], { yPercent: -110, opacity: 0, stagger: 0.03, duration: 0.6, ease: "power3.in" }, 3.4)
+    .to(slines[2], { yPercent: 0, opacity: 1, stagger: 0.05, duration: 0.8, ease: "back.out(2)" }, 3.9)
     .to(".story", { clipPath: "inset(7% 5% 7% 5% round 48px)", duration: 0.8, ease: "power2.inOut" }, 5.2)
     .to(".story .inner", { scale: 0.92, duration: 0.8, ease: "power2.inOut" }, 5.2);
 
@@ -134,10 +148,43 @@ if (!RM) {
 
   gsap.fromTo(".night", { clipPath: "circle(6% at 50% 12%)" }, { clipPath: "circle(150% at 50% 12%)", ease: "power2.in", scrollTrigger: { trigger: ".night", start: "top 95%", end: "top 5%", scrub: true } });
   gsap.from(".night .moonbig", { scale: 0.4, ease: "none", scrollTrigger: { trigger: ".night", start: "top bottom", end: "top top", scrub: true } });
+  // the keyframes join into a constellation (a B) as the night comes in
+  // a B drawn like an After Effects motion path: keyframes with bezier handles, a glowing gradient stroke
+  // with a comet at its tip. It floats fixed from the night to the door and is built by the scroll.
+  const cEl = $(".constel"); document.body.appendChild(cEl);
+  const cMain = cEl.querySelector<SVGPathElement>(".cpath:not(.glow)")!, cLen = cMain.getTotalLength();
+  const comet = cEl.querySelector<SVGCircleElement>(".comet")!;
+  const placeComet = (t: number) => { const pt = cMain.getPointAtLength(cLen * Math.min(1, Math.max(0, t))); comet.setAttribute("cx", String(pt.x)); comet.setAttribute("cy", String(pt.y)); };
+  const nodes = cEl.querySelectorAll(".kf:not(.far)");
+  gsap.set(nodes, { scale: 0, transformOrigin: "50% 50%" });
+  const draw = { t: 0 };
+  let loop: gsap.core.Tween | null = null;
+  const loopOn = (on: boolean) => {
+    if (on && !loop) {
+      gsap.fromTo(".constel .cpulse", { strokeDashoffset: 0.07, opacity: 1 }, { strokeDashoffset: -1, opacity: 0.2, duration: 1.4, ease: "power2.inOut" });
+      gsap.fromTo(nodes, { scale: 1 }, { scale: 1.6, duration: 0.25, yoyo: true, repeat: 1, stagger: 0.06, transformOrigin: "50% 50%" });
+      const c = { t: 0 };
+      loop = gsap.to(c, { t: 1, duration: 4.5, ease: "none", repeat: -1, onUpdate: () => placeComet(c.t) });
+    } else if (!on && loop) { loop.kill(); loop = null; gsap.set(".constel .cpulse", { opacity: 0 }); }
+  };
+  gsap.timeline({ scrollTrigger: { trigger: ".night", start: "top 20%", endTrigger: ".portal", end: "top top", scrub: 0.6,
+      onUpdate: (st) => loopOn(st.progress > 0.97) } })
+    .fromTo(cEl, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.06 }, 0)
+    .from(".constel .cfar", { opacity: 0, duration: 0.1 }, 0.02)
+    .to(nodes, { scale: 1, stagger: 0.04, duration: 0.08, ease: "back.out(4)" }, 0.05)
+    .to(".constel .hd", { opacity: 1, stagger: 0.04, duration: 0.08 }, 0.15)
+    .to(".constel .comet", { opacity: 1, duration: 0.04 }, 0.24)
+    .to(".constel .cpath", { strokeDashoffset: 0, duration: 0.66, ease: "none" }, 0.26)
+    .to(draw, { t: 1, duration: 0.66, ease: "none", onUpdate: () => { if (!loop) placeComet(draw.t); } }, 0.26);
+  placeComet(0);
+  // the far stars drift a little with the pointer, for depth
+  addEventListener("pointermove", (e) => { gsap.to(".constel .cfar", { x: (e.clientX / innerWidth - 0.5) * -6, y: (e.clientY / innerHeight - 0.5) * -6, duration: 1.2, ease: "power2.out" }); }, { passive: true });
+  ScrollTrigger.create({ trigger: ".portal", start: "top top", end: "+=60%", scrub: true, animation: gsap.fromTo(cEl, { scale: 1, opacity: 1 }, { scale: 0.6, opacity: 0, ease: "power1.in", immediateRender: false }) });
   gsap.from(splitWords($("#nh")), { yPercent: 110, stagger: 0.05, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: "#nh", start: "top 85%" } });
   gsap.from(".giant span", { yPercent: 100, rotate: 12, stagger: 0.07, duration: 1.4, ease: "elastic.out(1,.5)", scrollTrigger: { trigger: ".giant", start: "top 95%" } });
 } else {
   $(".night").style.clipPath = "none";
+  gsap.set(".constel .cpath", { strokeDashoffset: 0 }); gsap.set(".constel .hd", { opacity: 1 });
   $("#iris").style.display = "none";
 }
 

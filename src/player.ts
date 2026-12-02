@@ -7,7 +7,7 @@ import type Lenis from "lenis";
  * - Clicking anything with data-vimeo opens a fullscreen player that grows out of the card (FLIP),
  *   with sound, previous / next, Esc to close, and the page scroll paused underneath.
  */
-type Item = { id: string; ratio: string; title: string; no: string; text: string; from: HTMLElement };
+type Item = { id: string; src?: string; ratio: string; title: string; no: string; text: string; from: HTMLElement };
 
 const vimeoSrc = (id: string, bg = false) =>
   bg
@@ -24,9 +24,9 @@ export function initPlayer(lenis: Lenis | null, reduced: boolean) {
   const btnClose = document.getElementById("plClose") as HTMLButtonElement;
 
   // the list you can page through is the work cards, in order
-  const cards = [...document.querySelectorAll<HTMLElement>(".card[data-vimeo]")];
+  const cards = [...document.querySelectorAll<HTMLElement>(".card[data-vimeo],.card[data-src]")];
   const fromCard = (c: HTMLElement): Item => ({
-    id: c.dataset.vimeo!, ratio: c.dataset.ratio || "16/9", from: c.querySelector<HTMLElement>(".vis") || c,
+    id: c.dataset.vimeo || "", src: c.dataset.src, ratio: c.dataset.ratio || "16/9", from: c.querySelector<HTMLElement>(".vis") || c,
     title: c.querySelector("h3")?.textContent?.trim() || "Basel Zidan",
     no: c.querySelector(".no")?.textContent?.trim() || "",
     text: c.querySelector(".txt p")?.textContent?.trim() || "",
@@ -44,11 +44,13 @@ export function initPlayer(lenis: Lenis | null, reduced: boolean) {
 
   function fill(it: Item) {
     elNo.textContent = it.no; elTitle.textContent = it.title; elText.textContent = it.text;
-    link.href = `https://vimeo.com/${it.id}`;
+    link.href = it.src || `https://vimeo.com/${it.id}`;
+    link.hidden = !!it.src; // self-hosted films have no Vimeo page
     btnPrev.hidden = btnNext.hidden = index < 0;
   }
 
   function load(it: Item) {
+    if (it.src) { frame.innerHTML = `<video src="${it.src}" controls autoplay playsinline></video>`; return; }
     frame.innerHTML = `<iframe src="${vimeoSrc(it.id)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${it.title.replace(/"/g, "")}"></iframe>`;
   }
 
@@ -98,7 +100,7 @@ export function initPlayer(lenis: Lenis | null, reduced: boolean) {
 
   // open from cards and from any other data-vimeo button (hero reel, bento player)
   document.addEventListener("click", (e) => {
-    const t = (e.target as HTMLElement).closest<HTMLElement>("[data-vimeo]");
+    const t = (e.target as HTMLElement).closest<HTMLElement>("[data-vimeo],[data-src]");
     if (!t || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     const i = cards.indexOf(t);
@@ -134,7 +136,14 @@ export function initPlayer(lenis: Lenis | null, reduced: boolean) {
       let timer = 0;
       c.addEventListener("pointerenter", () => {
         timer = window.setTimeout(() => {
-          if (vis.querySelector("iframe")) return;
+          if (vis.querySelector("iframe,video")) return;
+          if (c.dataset.src) { // self-hosted: a muted loop straight from the file
+            const v = document.createElement("video");
+            Object.assign(v, { src: c.dataset.src, muted: true, loop: true, playsInline: true, autoplay: true });
+            v.setAttribute("aria-hidden", "true");
+            v.addEventListener("playing", () => vis.classList.add("live"), { once: true });
+            vis.appendChild(v); return;
+          }
           const [a, b] = (c.dataset.ratio || "16/9").split("/").map(Number);
           const r = a / b, w = vis.clientWidth, h = vis.clientHeight;
           const iw = Math.max(w, h * r), ih = iw / r; // cover the box
@@ -151,7 +160,7 @@ export function initPlayer(lenis: Lenis | null, reduced: boolean) {
       c.addEventListener("pointerleave", () => {
         clearTimeout(timer);
         vis.classList.remove("live");
-        setTimeout(() => { if (!vis.classList.contains("live")) vis.querySelector("iframe")?.remove(); }, 300);
+        setTimeout(() => { if (!vis.classList.contains("live")) vis.querySelector("iframe,video")?.remove(); }, 300);
       });
     });
   }
