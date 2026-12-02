@@ -352,8 +352,18 @@ body.over-basel{cursor:pointer}
 .pl-box{position:relative;display:flex;align-items:center;gap:40px;padding:max(24px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px));max-width:100%}
 .pl-frame{position:relative;flex:none;border-radius:18px;overflow:hidden;background:#000 center/cover no-repeat;box-shadow:0 40px 100px -30px rgba(0,0,0,.8);transform-origin:50% 50%}
 .pl-frame iframe,.pl-frame video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
-.v-video>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .5s}
-.v-video.live>video{opacity:1}
+.v-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .5s}
+.v-video.live video{opacity:1}
+/* wide film shown whole: letterboxed in the film's own background colour */
+.v-video.fit{background:var(--fill)}
+.v-video.fit img,.v-video.fit video{object-fit:contain}
+.card:hover .v-video.fit img{transform:scale(1.02)}
+/* vertical film inside a phone */
+.v-video.phone{background:radial-gradient(70% 60% at 50% 50%,#3a3550,#1E1D22)}
+.v-video.phone .ph{position:absolute;left:50%;top:50%;height:86%;aspect-ratio:9/16;transform:translate(-50%,-50%) rotate(-3deg);border-radius:clamp(18px,2.6vw,34px);border:clamp(5px,.6vw,8px) solid #0c0b10;overflow:hidden;background:#000;box-shadow:0 30px 60px -20px rgba(0,0,0,.7),0 0 0 1.5px #3c3a46;transition:transform .8s cubic-bezier(.2,1.4,.4,1)}
+.v-video.phone .ph::before{content:"";position:absolute;left:50%;top:8px;z-index:3;width:28%;height:4.5%;max-height:18px;border-radius:999px;background:#0c0b10;transform:translateX(-50%)}
+.card:hover .v-video.phone .ph{transform:translate(-50%,-50%) rotate(0deg) scale(1.03)}
+.card:hover .v-video.phone img{transform:none}
 .pl-info{color:#F4EFFF;max-width:300px;display:grid;gap:12px}
 .pl-no{font-family:var(--display);font-style:italic;font-size:18px;opacity:.7}
 .pl-info h3{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(30px,3vw,46px);line-height:.95;letter-spacing:-.02em;font-variation-settings:"SOFT" 100}

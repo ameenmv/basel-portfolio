@@ -142,7 +142,7 @@ export function initPlayer(lenis: Lenis | null, reduced: boolean) {
             Object.assign(v, { src: c.dataset.src, muted: true, loop: true, playsInline: true, autoplay: true });
             v.setAttribute("aria-hidden", "true");
             v.addEventListener("playing", () => vis.classList.add("live"), { once: true });
-            vis.appendChild(v); return;
+            (vis.querySelector(".ph") || vis).appendChild(v); return;
           }
           const [a, b] = (c.dataset.ratio || "16/9").split("/").map(Number);
           const r = a / b, w = vis.clientWidth, h = vis.clientHeight;
