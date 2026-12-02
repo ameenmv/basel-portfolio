@@ -14,18 +14,18 @@ type Spot = { x: number; y: number; mx: number; my: number; anim: string; say?: 
 // Feet position in screen space (-1..1). x/y for wide screens, mx/my for phones.
 // Each spot sits in the empty margin of its chapter so Basel never covers the copy.
 const SPOTS: Record<SpotKey, Spot> = {
-  hero: { x: 0.3, y: -0.62, mx: 0.38, my: 0.2, anim: "t-idle", say: "أهلًا، أنا باسل! يلا نحرّك فكرتك" },
-  story: { x: -0.86, y: -0.88, mx: -0.8, my: -0.97, anim: "t-idle", say: "اللوجو ده أنا اللي حركته، كمّل سكرول" },
-  craft: { x: -0.84, y: -0.84, mx: -0.8, my: -0.97, anim: "contact-idle", say: "ده كلامي بجد" },
-  work: { x: 0.9, y: -0.86, mx: 0.8, my: -0.97, anim: "t-idle", say: "دول أحب شغل عملته السنة دي" },
-  frames: { x: 0.86, y: -0.86, mx: 0.8, my: -0.97, anim: "contact-idle", say: "كل فريم ليه سبب" },
-  more: { x: -0.9, y: -0.86, mx: -0.8, my: -0.97, anim: "t-idle", say: "اضغط عليّا، عندي حركات" },
+  hero: { x: 0.3, y: -0.62, mx: 0.38, my: 0.2, anim: "t-idle", say: "Hi, I'm Basel! Let's make your idea move" },
+  story: { x: -0.86, y: -0.88, mx: -0.8, my: -0.97, anim: "t-idle", say: "I animated this one. Keep scrolling" },
+  craft: { x: -0.84, y: -0.84, mx: -0.8, my: -0.97, anim: "contact-idle", say: "I mean every word" },
+  work: { x: 0.9, y: -0.86, mx: 0.8, my: -0.97, anim: "t-idle", say: "My favourite work this year" },
+  frames: { x: 0.86, y: -0.86, mx: 0.8, my: -0.97, anim: "contact-idle", say: "Every frame has a reason" },
+  more: { x: -0.9, y: -0.86, mx: -0.8, my: -0.97, anim: "t-idle", say: "Click me, I've got moves" },
   night: { x: -0.8, y: -0.84, mx: -0.84, my: -0.97, anim: "sleeping" },
 };
 
 const FACE = { default: [0, 1, 2, 3], sleeping: 4, proud: [12, 13, 14, 15] };
 const PALETTE = [0xff7a3d, 0xffd45c, 0x5ea8ff, 0x5fd6a8, 0xff8fb8, 0x7a6cff];
-const TRICK_LINES = ["بوووم! دي الحركة", "كمان؟ اضغط تاني", "الحركة فكرة مش بركة", "شفت الـ showreel؟", "ease-in-out يا معلم"];
+const TRICK_LINES = ["Boom! That's the move", "Again? Click me", "Every frame carries an idea", "Seen the showreel?", "Smooth. Ease-in-out"];
 const HEIGHT = 2.3;
 
 export function createAvatar(canvas: HTMLCanvasElement, reduced: boolean) {
@@ -416,7 +416,7 @@ export function createAvatar(canvas: HTMLCanvasElement, reduced: boolean) {
     const o = { f: 8 };
     gsap.to(o, { f: 10.99, duration: 0.5, onUpdate: () => { wakeFrame = Math.floor(o.f); } });
     play("wake-up", 0.3);
-    gsap.delayedCall(1.2, () => say("صحّيتني! يلا نتكلم؟", 5000));
+    gsap.delayedCall(1.2, () => say("You woke me up! Let's talk?", 5000));
   }
 
   /* ---------- pointer ---------- */
@@ -487,7 +487,7 @@ export function createAvatar(canvas: HTMLCanvasElement, reduced: boolean) {
       if (Math.abs(rig.scale.y - base) > 0.001 && !gsap.isTweening(rig.scale)) rig.scale.setScalar(base);
     }
     if (!bored && current && current !== "night" && performance.now() - lastMove > 12000 && !busy()) {
-      bored = true; say("لسه هنا؟ اضغط عليّا أو كمّل سكرول", 3200);
+      bored = true; say("Still here? Click me or keep scrolling", 3200);
     }
     // the speech bubble rides above his head and stays on screen
     if (headBone && bubble.classList.contains("show")) {
