@@ -181,7 +181,7 @@ if (!RM) {
   addEventListener("pointermove", (e) => { gsap.to(".constel .cfar", { x: (e.clientX / innerWidth - 0.5) * -6, y: (e.clientY / innerHeight - 0.5) * -6, duration: 1.2, ease: "power2.out" }); }, { passive: true });
   ScrollTrigger.create({ trigger: ".portal", start: "top top", end: "+=60%", scrub: true, animation: gsap.fromTo(cEl, { scale: 1, opacity: 1 }, { scale: 0.6, opacity: 0, ease: "power1.in", immediateRender: false }) });
   gsap.from(splitWords($("#nh")), { yPercent: 110, stagger: 0.05, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: "#nh", start: "top 85%" } });
-  gsap.from(".giant span", { yPercent: 100, rotate: 12, stagger: 0.07, duration: 1.4, ease: "elastic.out(1,.5)", scrollTrigger: { trigger: ".giant", start: "top 95%" } });
+  gsap.fromTo(".giant span", { yPercent: 100, rotate: 12 }, { yPercent: 0, rotate: 0, stagger: 0.07, duration: 1.4, ease: "elastic.out(1,.5)", scrollTrigger: { trigger: ".giant", start: "top 95%", toggleActions: "play none none none", invalidateOnRefresh: true } });
 } else {
   $(".night").style.clipPath = "none";
   gsap.set(".constel .cpath", { strokeDashoffset: 0 }); gsap.set(".constel .hd", { opacity: 1 });

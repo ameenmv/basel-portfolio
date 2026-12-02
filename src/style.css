@@ -286,8 +286,8 @@ h1 .line > span{display:inline-block}
 .night .btn{background:var(--butter);color:var(--ink)}
 .night .btn.soft{background:rgba(255,255,255,.12);color:var(--moon)}
 .giant{font-family:var(--display);font-weight:800;font-size:clamp(90px,26vw,460px);line-height:.8;letter-spacing:-.05em;text-align:center;margin-top:100px;white-space:nowrap;font-variation-settings:"SOFT" 100,"opsz" 144;color:transparent;-webkit-text-stroke:1.5px rgba(244,239,255,.35);user-select:none}
-.giant span{display:inline-block;transition:color .4s,-webkit-text-stroke-color .4s,transform .6s cubic-bezier(.2,1.6,.4,1)}
-.giant span:hover{color:var(--butter);-webkit-text-stroke-color:var(--butter);transform:translateY(-6%) rotate(-4deg)}
+.giant span{display:inline-block;transition:color .4s,-webkit-text-stroke-color .4s,translate .6s cubic-bezier(.2,1.6,.4,1),rotate .6s cubic-bezier(.2,1.6,.4,1)}
+.giant span:hover{color:var(--butter);-webkit-text-stroke-color:var(--butter);translate:0 -6%;rotate:-4deg} /* hover uses translate/rotate so it never fights GSAP's transform */
 .foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:24px 90px;border-top:1px solid rgba(244,239,255,.2);font-size:14px;opacity:.8}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.night{clip-path:none!important}.iris{display:none}}
 
